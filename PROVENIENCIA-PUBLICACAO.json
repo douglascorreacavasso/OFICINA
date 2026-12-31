@@ -1,0 +1,129 @@
+{
+  "id": "P05",
+  "projeto": "OFICINA",
+  "estado": "candidato; não instalado",
+  "origem": "Inventário R3 v6, 31/12/2026",
+  "sha256_origem": "85771c9b8b09108bf77161a70597d0ad0f8302e70047110934ac5d6fa2be650f",
+  "arquivos_originais": [
+    {
+      "path": "app.py",
+      "sha256": "b5a7d9269355197b31d0e6806d0d66b3e51a664d929c0198f83c07f6c25bb5f4"
+    },
+    {
+      "path": "oficina/__init__.py",
+      "sha256": "0e112d0a5fbc0f72753cbdf72b442fb52769ce039106f03aad0cc8df15259b38"
+    },
+    {
+      "path": "oficina/anatomia_industrial.py",
+      "sha256": "32a1955c2fff4b3aa92799d2f8277ed33d359b02f09d9f2373f04e35f7045d37"
+    },
+    {
+      "path": "oficina/anatomia_ui.py",
+      "sha256": "739058277caaa10141b7d04d9dbc50d3804f170bd72f942d7a8840215216d3bd"
+    },
+    {
+      "path": "oficina/cad_adapter.py",
+      "sha256": "63542e66e38d4c3b1639efadb86f27ce1db5dceb446d9fb1e09eb15c0d5c6b80"
+    },
+    {
+      "path": "oficina/catalog.py",
+      "sha256": "a2f539666d7ceab2bb734d9494859ba6ffbfb0cad781865113729055da85c0ac"
+    },
+    {
+      "path": "oficina/chips.py",
+      "sha256": "0fc36fc723f979dc5eabe8d61c7a3b5ca59e7b7810ca745c7710d6f6043be26a"
+    },
+    {
+      "path": "oficina/circuit_adapter.py",
+      "sha256": "7816836636620fecd69a31116656d5dba645a2cef056f1a7283aad8acfa9044e"
+    },
+    {
+      "path": "oficina/fecho_esferico.py",
+      "sha256": "d4ab8b091fead1e4381178f5c69c790efc28876d28c24790fdcd1aed91c4bd0b"
+    },
+    {
+      "path": "oficina/fecho_esferico_ui.py",
+      "sha256": "037ab7b54dad7a254a842a0814cf1db8575f61b9b986874fd30df99a5e0c6ed9"
+    },
+    {
+      "path": "oficina/firmware_builder.py",
+      "sha256": "691abb06a525b51cb668c89ba15014c65f265020a8748fc6dbb2882261974a9c"
+    },
+    {
+      "path": "oficina/project.py",
+      "sha256": "dd7fe374b3adb64fd347753c09b0bdb90be7941591d2038b05957f8910cc0a3d"
+    },
+    {
+      "path": "oficina/recycling.py",
+      "sha256": "772c729fc2346ed5599ceaec0b95111cbb718e57120fff1ef7c5d01957dcfde8"
+    },
+    {
+      "path": "oficina/recycling_ui.py",
+      "sha256": "c11235326d24393423b741aa142203b2cc7b06ab3f2890bd78cf5acba3a9c6ec"
+    },
+    {
+      "path": "oficina/reference_mesh_ui.py",
+      "sha256": "89528fd6de27874d8b6d7f98bb9f2fb09d955349d502908c42d13c8c42fbac74"
+    },
+    {
+      "path": "oficina/report.py",
+      "sha256": "2d3eaefa433fb4eafd653486bea07e431a68ac8dab9aa8e660f79a7ee6535a91"
+    },
+    {
+      "path": "oficina/reverse_model.py",
+      "sha256": "76d9bbebffcb0c1b687c9b63317824e0937ce12edf821c1a5eb86b4202d30b34"
+    },
+    {
+      "path": "oficina/sewing_study.py",
+      "sha256": "657d16da18edb2ecb3e954fda15030d3da9f516c5b527012b3176626b1b68f72"
+    },
+    {
+      "path": "oficina/simulation.py",
+      "sha256": "541a63fe1e8a71d3ed6603d4e2a2b84ada26a412201b21d600d0795e43d0f810"
+    },
+    {
+      "path": "oficina/ui.py",
+      "sha256": "84e422265c29292f14ec6fc35667bab072796fa42779f4d23ae16ddec25b2c8e"
+    },
+    {
+      "path": "qa.py",
+      "sha256": "7776cc493c3917b39fe7dc4c4591acfd5b17d966b65caf4581fe697d7b977a5b"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "ed8c86be67498caa30f1cf44ae843a58c6a1458340e443b906de170c2f022c1c"
+    },
+    {
+      "path": "tests/test_anatomia.py",
+      "sha256": "5f035f9d478462a0542a88c52838c62a596da7a94b9ebea9027c6a0f80439653"
+    },
+    {
+      "path": "tests/test_fecho_esferico.py",
+      "sha256": "7461b96d9c8d26736ebbb9cfc509e6452a37ca40d4ca950ecb3a00c070c9a997"
+    },
+    {
+      "path": "tests/test_oficina.py",
+      "sha256": "6b05fd02b5d786af75dc5c1cf747f81d7b7a3ce252e0c4d2df76220d60d3cc64"
+    },
+    {
+      "path": "tests/test_recycling.py",
+      "sha256": "a81bc0e85668f45f40ad9ffce39c5a2d436672c29bf9f3baab4fdff0c5e3e641"
+    },
+    {
+      "path": "tests/test_reference_mesh_guards.py",
+      "sha256": "3041ff04ad32ac2d3573d4d2130dc0660078e5025b0674de61d428a53e24c4fa"
+    },
+    {
+      "path": "tests/test_reference_mesh_ui.py",
+      "sha256": "15baa143b18b3c2e9303e67121c807833480b81ed4ea3c25a9ee5f3874d4c231"
+    },
+    {
+      "path": "tests/test_sewing_study.py",
+      "sha256": "9fed777ab66758359147ab7a8b57640a8133e3a0768a5a4b85cfb595933ee450"
+    }
+  ],
+  "excluidos_total": 78,
+  "limites": [
+    "Reuso interno de outros motores e/ou ativos não redistribuído: verificar direitos antes de compor publicação executável."
+  ]
+}
