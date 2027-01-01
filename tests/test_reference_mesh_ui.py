@@ -9,7 +9,9 @@ class Mini:
     def settext(self,w,v,readonly):w.configure(state='normal');w.delete('1.0','end');w.insert('1.0',v);w.configure(state='disabled')
 class UI(unittest.TestCase):
     def test_native_and_draw(self):
-        p=CANDIDATE/'Polyformer-Feet_x2.stl';before=hashlib.sha256(p.read_bytes()).hexdigest()
+        p=CANDIDATE/'Polyformer-Feet_x2.stl'
+        if not p.is_file():self.skipTest('Fixture externa não redistribuída; ponte nativa não homologada')
+        before=hashlib.sha256(p.read_bytes()).hexdigest()
         root=tk.Tk();root.withdraw()
         try:
             app=Mini(root);frame=ttk.Frame(root);frame.pack();mount(app,frame)

@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 from .project import Project,validate as validate_project
 from .reverse_model import ReverseStudy,validate as validate_reverse
-from .vendor import argos_geometry,faixa_documental,pecas_rastreaveis
+from .local_checks import boxes as inspect_boxes,tolerances,inventory as inspect_inventory
 SCHEMA="oficinas.anatomia.object/1"
 HOSTS={"OFICINA","ROBOFICINA","OFICINA DE FÁBRICAS"}
 ID=re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,59}\Z")
@@ -140,12 +140,12 @@ def inspect(r):
                 a=n["geometry"]["position_mm"];b=n["geometry"]["size_mm"];boxes.append({"id":n["id"],"min":a,"max":[x+y for x,y in zip(a,b)]})
         elif n["kind"]=="part" and state=="hypothesis":hyp[n["part_id"]]+=qty
     def compare(a,b):
-        return pecas_rastreaveis.executar({"ficha":[{"id":k,"quantidade":v,"descricao":"virtual part","fonte":"declared virtual record"} for k,v in sorted(a.items())],"inventario":[{"id":k,"quantidade":v} for k,v in sorted(b.items())]})
+        return inspect_inventory({"ficha":[{"id":k,"quantidade":v,"descricao":"virtual part","fonte":"declared virtual record"} for k,v in sorted(a.items())],"inventario":[{"id":k,"quantidade":v} for k,v in sorted(b.items())]})
     expected={x["id"]:x["quantidade"] for x in r["expected_bom"]};inventory={x["id"]:x["quantidade"] for x in r["inventory"]}
     qty_match=compare(expected,confirmed) if expected or confirmed else {"consistent":False,"applicable":False,"scope":"no_declared_bom"};stock=compare(expected,inventory) if expected or inventory else {"consistent":False,"applicable":False,"scope":"no_declared_inventory"}
     # Unknown or hypothesized parts are kept apart from the count of declared fixture parts.
-    geo=argos_geometry.inspect({"objects":boxes}) if boxes else {"objects":0,"findings":[],"scope":"not_applicable_without_declared_virtual_boxes"}
-    ranges=faixa_documental.executar({"medidas":[{k:v for k,v in m.items() if k not in ("part_id","axis")} for m in r["measurements"]]}) if r["measurements"] else {"valido":False,"itens":[],"scope":"not_applicable_no_measurement"}
+    geo=inspect_boxes({"objects":boxes}) if boxes else {"objects":0,"findings":[],"scope":"not_applicable_without_declared_virtual_boxes"}
+    ranges=tolerances({"medidas":[{k:v for k,v in m.items() if k not in ("part_id","axis")} for m in r["measurements"]]}) if r["measurements"] else {"valido":False,"itens":[],"scope":"not_applicable_no_measurement"}
     links=[]
     for m in r["measurements"]:
         ds={n["geometry"]["size_mm"]["XYZ".index(m["axis"])] for n in ns if n["part_id"]==m["part_id"] and n["geometry"]}

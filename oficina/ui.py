@@ -4,7 +4,7 @@ from pathlib import Path
 import dataclasses,json
 from .project import fixture,Piece,validate
 from .cad_adapter import export_obj
-from .simulation import run
+from .simulation import run,verify_report
 from .report import save_project,load_project,export_report
 from .catalog import appliances,robot_references,mechanisms
 from .chips import catalog,sketch,preview,compile_receipt,export_sketch,export_receipt
@@ -14,7 +14,11 @@ class App:
     def __init__(self,root):
         self.root=root;self.project=fixture();self.result=None;self.sketch=None;self.chip_receipt=None
         root.title('OFICINA • Desenvolvimento civil virtual');root.geometry('1240x740');root.minsize(900,620);root.configure(bg=BG);root.overrideredirect(True)
-        bar=tk.Frame(root,bg=PANEL);bar.pack(fill='x');self.icon=tk.PhotoImage(file=str(Path(__file__).resolve().parents[1]/'assets'/'P05-ICON.png'));root.iconphoto(True,self.icon);tk.Label(bar,image=self.icon,bg=PANEL).pack(side='left',padx=12)
+        bar=tk.Frame(root,bg=PANEL);bar.pack(fill='x')
+        try:
+            self.icon=tk.PhotoImage(file=str(Path(__file__).resolve().parents[1]/'assets'/'P05-ICON.png'));root.iconphoto(True,self.icon);tk.Label(bar,image=self.icon,bg=PANEL).pack(side='left',padx=12)
+        except tk.TclError:
+            self.icon=None;tk.Label(bar,text='OF',fg=NEON,bg=PANEL).pack(side='left',padx=12)
         title=tk.Label(bar,text='OFICINA • Mecânica, eletrônica e lógica virtual',bg=PANEL,fg=NEON,font=('Segoe UI',18,'bold'));title.pack(side='left',pady=8)
         def start(e):self.drag=(e.x_root-root.winfo_x(),e.y_root-root.winfo_y())
         def move(e):
@@ -116,17 +120,22 @@ class App:
         self.report_text=self.text(self.sim);self.report_text.pack(fill='both',expand=True,padx=12,pady=8);self.report_text.configure(state='disabled')
         row=ttk.Frame(self.sim);row.pack(fill='x',padx=12)
         self.sim_button=ttk.Button(row,text='Simular e verificar',command=self.run_sim);self.sim_button.pack(side='left');ttk.Button(row,text='Exportar relatório JSON',command=self.save_report).pack(side='left',padx=10)
+    def current_draft(self):
+        return dataclasses.replace(self.project,components=tuple(json.loads(self.circuit_text.get('1.0','end'))),firmware=json.loads(self.firmware_text.get('1.0','end')),measurements=tuple(json.loads(self.measure_text.get('1.0','end'))))
     def run_sim(self):
         try:
-            p=dataclasses.replace(self.project,components=tuple(json.loads(self.circuit_text.get('1.0','end'))),firmware=json.loads(self.firmware_text.get('1.0','end')),measurements=tuple(json.loads(self.measure_text.get('1.0','end'))))
+            p=self.current_draft()
             result=run(p);self.project=p;self.result=result;self.settext(self.report_text,json.dumps(result,ensure_ascii=False,indent=2),True);self.tabs.select(self.sim);self.status.set(result['state']+' • virtual, não homologação física')
         except (ValueError,TypeError,KeyError,AttributeError) as e:self.status.set(str(e)+' | resultado anterior preservado')
     def save_report(self):
         if self.result is None:self.status.set('Simule antes');return
-        fn=filedialog.asksaveasfilename(defaultextension='.json',filetypes=[('JSON','.json')])
-        if fn:
-            try:export_report(self.result,fn);self.status.set('Relatório exportado')
-            except (ValueError,OSError) as e:self.status.set(str(e))
+        try:
+            if not verify_report(self.current_draft(),self.result):raise ValueError('Rascunho/recibo divergente; simule novamente antes de exportar')
+            fn=filedialog.asksaveasfilename(defaultextension='.json',filetypes=[('JSON','.json')])
+            if fn:
+                if not verify_report(self.current_draft(),self.result):raise ValueError('Rascunho alterado; simule novamente')
+                export_report(self.result,fn);self.status.set('Relatório virtual verificado e exportado')
+        except (ValueError,OSError,TypeError,KeyError,AttributeError) as e:self.status.set(str(e))
     def build_refs(self):
         self.refs_notebook=ttk.Notebook(self.refs);self.refs_notebook.pack(fill="both",expand=True)
         self.refs_catalog=ttk.Frame(self.refs_notebook);self.refs_fecho=ttk.Frame(self.refs_notebook)

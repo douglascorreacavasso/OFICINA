@@ -1,0 +1,30 @@
+name: OFICINA R11 virtual QA
+on:
+  pull_request:
+  push:
+    branches: ['develop/**']
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libtk8.6 libtcl8.6
+      - if: runner.os == 'Windows'
+        run: python -m unittest discover -s tests -q
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a python -m unittest discover -s tests -q
+      - run: python qa.py
+      - if: runner.os == 'Windows'
+        run: python tests/smoke_r11_documentary.py

@@ -16,7 +16,7 @@ def validate(p):
         if any(not isinstance(s,str) or not s.strip() or len(s)>160 for s in (x.id,x.description,x.material,x.source)):raise ValueError('Metadados da peça')
         if len(x.position)!=3 or len(x.size)!=3 or any(type(v) not in (int,float) or not math.isfinite(v) or abs(v)>10000 for v in x.position+x.size) or min(x.size)<=0:raise ValueError('Dimensões/posição inválidas')
     if not 1<=len(p.measurements)<=500 or len(p.components)>100 or len(p.bom)>500 or len(p.inventory)>500:raise ValueError('Inventário/documentação fora do limite')
-    if {x.get('id') for x in p.bom}!={x.id for x in p.pieces}:raise ValueError('BOM precisa corresponder às peças virtuais')
+    if len(p.bom)!=len(p.pieces) or {x.get('id') for x in p.bom}!={x.id for x in p.pieces}:raise ValueError('BOM precisa corresponder às peças virtuais')
     return p
 def from_payload(q):
     if set(q)!={'id','pieces','measurements','components','bom','inventory','firmware','source'}:raise ValueError('Campos de projeto inválidos')
