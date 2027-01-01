@@ -4,8 +4,14 @@ from pathlib import Path
 from tkinter import ttk,filedialog
 ROOT=Path(__file__).resolve().parents[1]
 CANDIDATE=ROOT/'evidencias'/'reciclagem-cad-r8'
-MESA=Path(os.environ['LOCALAPPDATA'])/'Programs'/'Mesa3D'/'PROGRAMA'/'web'
-NODE=Path(os.environ.get('ProgramFiles',r'C:\Program Files'))/'nodejs'/'node.exe'
+def _reader_paths(platform, env):
+    """Only the existing declared Windows installation is supported by this bridge."""
+    local=env.get('LOCALAPPDATA')
+    if platform!='nt' or not local:
+        return None,None
+    return (Path(local)/'Programs'/'Mesa3D'/'PROGRAMA'/'web',
+            Path(env.get('ProgramFiles',r'C:\Program Files'))/'nodejs'/'node.exe')
+MESA,NODE=_reader_paths(os.name,os.environ)
 BRIDGE=CANDIDATE/'native-mesh.mjs'
 MAX_REFERENCE_BYTES=16*1024*1024
 def _safe_stat(path):
@@ -13,10 +19,16 @@ def _safe_stat(path):
     if stat.S_ISLNK(info.st_mode) or getattr(info,'st_file_attributes',0)&getattr(stat,'FILE_ATTRIBUTE_REPARSE_POINT',0x400):
         raise ValueError('Link ou ponto de reanalise nao autorizado')
     return info
+def _reserved_part(part):
+    # Reject Windows device aliases even when the documentary app runs on POSIX.
+    stem=part.split('.',1)[0].rstrip(' ').upper()
+    return (stem in {'CON','PRN','AUX','NUL','CONIN$','CONOUT$'} or
+            (len(stem)==4 and stem[:3] in {'COM','LPT'} and stem[3] in '123456789¹²³') or
+            (getattr(os.path,'isreserved',None) or (lambda p: os.name=='nt' and Path(p).is_reserved()))(part))
 def _read_reference(path):
     # Check syntax before resolving; resolve() would hide redirected ancestors.
     path=Path(path)
-    if any(':' in part or part.endswith(('.', ' ')) or (hasattr(Path(part),'is_reserved') and Path(part).is_reserved()) for part in path.parts if part!=path.anchor):
+    if any(':' in part or part.endswith(('.', ' ')) or _reserved_part(part) for part in path.parts if part!=path.anchor):
         raise ValueError('Nome ou fluxo alternativo nao autorizado')
     if (path.drive and not path.is_absolute()) or '..' in path.parts or str(path).startswith(('\\','//')):
         raise ValueError('Caminho remoto, namespace ou subida nao autorizado')
@@ -44,6 +56,7 @@ def inspect_file(path,unit='unknown'):
     path=Path(path)
     fmt=path.suffix.lower().lstrip('.')
     if fmt not in ('stl','obj') or unit not in ('unknown','mm','cm','m','inch'):raise ValueError('Formato ou unidade não autorizados')
+    if MESA is None or NODE is None:raise ValueError('Ponte nativa Mesa3D indisponivel nesta plataforma ou perfil; sem leitor alternativo')
     source=_read_reference(path)
     if not NODE.is_file():raise ValueError('Node já instalado é necessário; não baixar dependências automaticamente')
     r=subprocess.run([str(NODE),'--experimental-vm-modules',str(BRIDGE),str(MESA),fmt,unit],input=source,capture_output=True,timeout=20,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
