@@ -4,7 +4,7 @@ from pathlib import Path
 import json,math,tempfile,hashlib
 from .project import Piece,Project,validate
 from .cad_adapter import export_obj
-from .vendor import faixa_documental,pecas_rastreaveis
+from .local_checks import tolerances,inventory as inspect_inventory
 SOURCE={
  'felfil':{'url':'https://felfil.com/filament-recycler/','rights':'commercial reference only; no proprietary asset copied','fact':'Supplier describes shredding, extrusion, diameter sensor and winding.'},
  'polyformer':{'url':'https://github.com/Reiten966/Polyformer','rights':'OSHWA US002136 v1.5: GPL-3.0-only hardware/software/documentation; reference only','fact':'PET bottles to filament.'},
@@ -108,14 +108,14 @@ def evaluate(key,gates,telemetry=None,emergency=False,latched=False,material='sy
    # Range is a fictional quality-assurance oracle, not production operating tolerance.
    measure.append({'id':str(r['time_index']),'nominal_mm':1.75,'tolerancia_mm':.10,'medido_mm':r['value_mm'],'incerteza_mm':r['uncertainty_mm'],'fonte':'fixture sintético; não especificação física'})
   gaps=max(seen)-min(seen)+1-len(seen)
-  data=faixa_documental.executar({'medidas':measure}) if measure else {'resumo':{'dentro':0,'fora':0,'indeterminado':0}}
+  data=tolerances({'medidas':measure}) if measure else {'resumo':{'dentro':0,'fora':0,'indeterminado':0}}
   z=data['resumo'];result={'applicable':True,'missing':missing+gaps,'outside':z['fora'],'uncertain':z['indeterminado'],'within':z['dentro'],'records':len(telemetry),'interpretation':'Faixa documental do oráculo fictício; não uso de controle'}
  held=[k for k,v in gates.items() if v is not True]
  if emergency or latched:state='virtual_stop_latched'
  elif held or material!='synthetic_known':state='virtual_hold_documentation'
  elif result['missing'] or result['outside'] or result['uncertain']:state='virtual_hold_quality'
  else:state='virtual_fixture_consistent'
- pr=proxy(key);inventory=pecas_rastreaveis.executar({'ficha':list(pr.bom),'inventario':list(pr.inventory)})
+ pr=proxy(key);inventory=inspect_inventory({'ficha':list(pr.bom),'inventario':list(pr.inventory)})
  return {'schema':'oficina.recycling-study/1','modelId':key,'title':m['title'],'scope':'documentary_virtual_only','state':state,'gates':dict(gates),'unresolved_gates':held,'material':material,'telemetry':result,'proxy_sha256':pr.sha(),'inventory_matches_proxy':inventory['consistente'],'stages':len(m['stages']),'commands':0,'hardware':False,'physical_validation':False,'fabrication':False,'automatic_restart':False,'source_references':{s:SOURCE[s] for s in m['sources']}}
 def export_proxy(key,path):
  target=Path(path)

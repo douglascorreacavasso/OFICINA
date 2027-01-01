@@ -31,3 +31,21 @@ Arquivo ZIP candidato original verificado por SHA256; seleção não destrutiva 
 Esta seleção preserva apenas fontes textuais próprias revisadas, testes e fixtures sintéticas identificadas. Exclui executáveis, imagens, dados privados, capturas, provas locais, backups e fornecedores com aprovação pública pendente. Não equivale ao pacote executável completo; executar apenas em ambiente de desenvolvimento auditado. Nenhuma nova suíte foi executada nesta triagem.
 
 - Reuso interno de outros motores e/ou ativos não redistribuído: verificar direitos antes de compor publicação executável.
+
+## R11 — bancada documental pública executável
+A seleção pública agora inicia sem o ícone e fornecedores não redistribuídos. O caminho
+local independente implementa caixas AABB (candidato visual), faixa nominal com
+incerteza (dentro, fora, indeterminado), reconciliação de contagem e netlist
+documental R/C/L. Cada resultado local identifica seu backend. Os adaptadores
+originais permanecem quando o conjunto de fornecedores está presente. Não é
+homologação de motores externos nem prova física, fabricação, calibração ou energia.
+O relatório lista cada eixo de peça explicitamente ligado e os não ligados; consistência
+dos dados declarados não significa cobertura completa. A saída inclui recibo SHA-256,
+sequência de eventos textuais e verificação por replay da revisão atual; a interface
+não exporta se peças, netlist, manifesto ou medidas tiverem mudado sem nova execução.
+O destino do relatório deve ser novo, sem sobrescrever arquivos.
+A ponte Mesa3D/fixture licenciada anteriormente continua opcional e não redistribuída;
+o teste nativo só ocorre se o fixture estiver presente. Nenhum equipamento comandado.
+
+Testes: `python -m unittest discover -s tests -q`; `python qa.py`; smoke Tk oculto
+(`PYTHONPATH=.`): `python tests/smoke_r11_documentary.py`.

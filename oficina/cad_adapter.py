@@ -1,13 +1,13 @@
 """Bancada geométrica de caixas virtuais; não certifica colisão de malha ou fabricação."""
 import math
 from .project import validate
-from .vendor import argos_geometry,faixa_documental,pecas_rastreaveis
+from .local_checks import boxes as inspect_boxes,tolerances,inventory as inspect_inventory
 def analyze_geometry(p):
     validate(p)
     objects=[{'id':x.id,'min':list(x.position),'max':[a+b for a,b in zip(x.position,x.size)]} for x in p.pieces]
-    geo=argos_geometry.inspect({'objects':objects})
-    ranges=faixa_documental.executar({'medidas':list(p.measurements)})
-    inventory=pecas_rastreaveis.executar({'ficha':list(p.bom),'inventario':list(p.inventory)})
+    geo=inspect_boxes({'objects':objects})
+    ranges=tolerances({'medidas':list(p.measurements)})
+    inventory=inspect_inventory({'ficha':list(p.bom),'inventario':list(p.inventory)})
     parts={x.id:x for x in p.pieces};links=[]
     for m in p.measurements:
         if not isinstance(m,dict):continue
@@ -17,7 +17,10 @@ def analyze_geometry(p):
         size=parts[parts_id].size['XYZ'.index(axis)];nom=m.get('nominal_mm')
         state='linked' if type(nom) in (int,float) and math.isclose(size,nom,rel_tol=1e-9,abs_tol=1e-9) else 'declared_nominal_differs_from_virtual_geometry'
         links.append({'id':ident,'piece':parts_id,'axis':axis,'virtual_dimension_mm':size,'state':state})
-    return {'geometry':geo,'documented_tolerances':ranges,'inventory':inventory,'dimension_links':links,'measurement_coverage_note':'only explicitly linked documented dimensions evaluated; others unmeasured','total_box_volume_mm3':sum(x.size[0]*x.size[1]*x.size[2] for x in p.pieces),'scope':'sum of abstract axis-aligned boxes, not material volume, mesh collision, assembly or manufacturing certification'}
+    declared={(r['piece'],r['axis']) for r in links if r.get('state')=='linked'}
+    axes=[{'piece':x.id,'axis':axis,'state':'linked_declared_nominal' if (x.id,axis) in declared else 'not_linked'} for x in p.pieces for axis in 'XYZ']
+    coverage={'declared_axes':len(declared),'total_axes':len(axes),'complete':len(declared)==len(axes),'axes':axes,'scope':'explicit documentary linkage; not metrology or fabrication'}
+    return {'dimension_coverage':coverage,'geometry':geo,'documented_tolerances':ranges,'inventory':inventory,'dimension_links':links,'measurement_coverage_note':'only explicitly linked documented dimensions evaluated; others unmeasured','total_box_volume_mm3':sum(x.size[0]*x.size[1]*x.size[2] for x in p.pieces),'scope':'sum of abstract axis-aligned boxes, not material volume, mesh collision, assembly or manufacturing certification'}
 def export_obj(p,path,units="mm_virtual"):
     from pathlib import Path
     target=Path(path)

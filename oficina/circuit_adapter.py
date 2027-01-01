@@ -1,7 +1,7 @@
 """Verificação documental de componentes passivos e álgebra ideal didática de cadeia R."""
-from .vendor import trama_passiva
+from .local_checks import passive
 def check(p):
-    native=trama_passiva.executar({'componentes':list(p.components)})
+    native=passive({'componentes':list(p.components)})
     if not native.get('consistente'):return {'documentary':native,'ideal':'blocked_invalid_netlist'}
     if any(c['tipo']!='R' for c in p.components):return {'documentary':native,'ideal':'not_resistive_series; no simulation'}
     if len(native['ilhas'])!=1 or any(len(v)>2 for v in native['redes'].values()) or sum(len(v)==1 for v in native['redes'].values())!=2:
